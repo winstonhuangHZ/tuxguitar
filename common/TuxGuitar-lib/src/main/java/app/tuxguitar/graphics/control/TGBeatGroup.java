@@ -99,7 +99,7 @@ public class TGBeatGroup {
 		if( this.direction == DIRECTION_NOT_SET ){
 			if (measure.getNotEmptyVoices() > 1 ){
 				this.direction = this.voice == 0 ? DIRECTION_UP : DIRECTION_DOWN;
-			}else if ( (layout.getStyle() & TGLayout.DISPLAY_SCORE) == 0 ){
+			}else if ( (layout.getStyle(measure.getTrack()) & TGLayout.DISPLAY_SCORE) == 0 ){
 				this.direction = DIRECTION_DOWN;
 			}else{
 				int minPosition = TGNotation.computePosition(layout, this.minNote);

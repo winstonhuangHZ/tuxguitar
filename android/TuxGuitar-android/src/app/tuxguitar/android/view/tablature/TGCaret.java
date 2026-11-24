@@ -149,7 +149,7 @@ public class TGCaret {
 		if(!MidiPlayer.getInstance(this.tablature.getContext()).isRunning()){
 			if (this.selectedMeasure != null && !this.selectedMeasure.isOutOfBounds() && this.selectedBeat instanceof TGBeatImpl) {
 				TGBeatImpl beat = (TGBeatImpl)this.selectedBeat;
-				if( (layout.getStyle() & TGLayout.DISPLAY_TABLATURE) != 0){
+				if( (layout.getStyle(this.selectedMeasure.getTrack()) & TGLayout.DISPLAY_TABLATURE) != 0){
 					boolean expectedVoice = (getSelectedNote() == null || getSelectedNote().getVoice().getIndex() == getVoice());
 					float stringSpacing = this.tablature.getLayout().getStringSpacing();
 					float leftSpacing = beat.getMeasureImpl().getHeaderImpl().getLeftSpacing(layout);
@@ -166,7 +166,7 @@ public class TGCaret {
 					painter.addRectangle(x, y, width, height);
 					painter.closePath();
 				}
-				else if( (layout.getStyle() & TGLayout.DISPLAY_SCORE) != 0){
+				else if( (layout.getStyle(this.selectedMeasure.getTrack()) & TGLayout.DISPLAY_SCORE) != 0){
 					float line = this.tablature.getLayout().getScoreLineSpacing();
 					float leftSpacing = beat.getMeasureImpl().getHeaderImpl().getLeftSpacing(layout);
 					float xMargin = (2.0f * layout.getScale());

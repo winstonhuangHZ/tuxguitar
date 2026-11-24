@@ -230,7 +230,7 @@ public class TGVoiceImpl extends TGVoice{
 			this.joinedType = JOINED_TYPE_NONE_LEFT;
 		}
 
-		if( (layout.getStyle() & TGLayout.DISPLAY_TABLATURE) != 0 && (layout.getStyle() & TGLayout.DISPLAY_SCORE) == 0){
+		if( (layout.getStyle(getMeasureImpl().getTrack()) & TGLayout.DISPLAY_TABLATURE) != 0 && (layout.getStyle(getMeasureImpl().getTrack()) & TGLayout.DISPLAY_SCORE) == 0){
 			this.minY = 0;
 			this.maxY = getBeatImpl().getMeasureImpl().getTrackImpl().getTabHeight();
 			if( getBeatGroup().getDirection() == TGBeatGroup.DIRECTION_DOWN ){
@@ -246,7 +246,7 @@ public class TGVoiceImpl extends TGVoice{
 		this.silenceHeight = 0;
 
 		if(!isHiddenSilence()){
-			int style = layout.getStyle();
+			int style = layout.getStyle(getMeasureImpl().getTrack());
 			int lineCount = 0;
 			float scale = 0;
 			float lineSpacing = 0;
@@ -301,7 +301,7 @@ public class TGVoiceImpl extends TGVoice{
 								this.silenceY = (firstPosition + ( maxSilenceHeight * getIndex() ));
 							}
 						}
-						else if((layout.getStyle() & TGLayout.DISPLAY_SCORE) != 0 ){
+						else if((layout.getStyle(getMeasureImpl().getTrack()) & TGLayout.DISPLAY_SCORE) != 0 ){
 							int direction = voice.getBeatGroup().getDirection();
 							float y1 = voice.getBeatGroup().getY1(layout, voice.getMaxNote());
 							float y2 = voice.getBeatGroup().getY1(layout, voice.getMinNote());
@@ -317,7 +317,7 @@ public class TGVoiceImpl extends TGVoice{
 									this.silenceY = position;
 								}
 							}
-						}else if((layout.getStyle() & TGLayout.DISPLAY_TABLATURE) != 0 ){
+						}else if((layout.getStyle(getMeasureImpl().getTrack()) & TGLayout.DISPLAY_TABLATURE) != 0 ){
 							int direction = voice.getBeatGroup().getDirection();
 							if(direction == TGBeatGroup.DIRECTION_UP){
 								float position = (lineSpacing * voice.getMaxString() );
@@ -360,7 +360,7 @@ public class TGVoiceImpl extends TGVoice{
 
 	//----silence
 	public void paintSilence(TGLayout layout,UIPainter painter, float fromX, float fromY) {
-		int style = layout.getStyle();
+		int style = layout.getStyle(getMeasureImpl().getTrack());
 		float x = 0;
 		float lineSpacing = 0;
 		float y = 0;
@@ -413,7 +413,7 @@ public class TGVoiceImpl extends TGVoice{
 	}
 
 	public void setStyle(TGLayout layout, UIPainter painter, boolean playMode){
-		if((layout.getStyle() & TGLayout.DISPLAY_SCORE) != 0 ){
+		if((layout.getStyle(getMeasureImpl().getTrack()) & TGLayout.DISPLAY_SCORE) != 0 ){
 			layout.setScoreSilenceStyle(painter, playMode);
 		}else{
 			layout.setTabSilenceStyle(painter, playMode);
@@ -422,7 +422,7 @@ public class TGVoiceImpl extends TGVoice{
 
 	public void paintBeat(TGLayout layout,UIPainter painter, float fromX, float fromY){
 		if(!isRestVoice() ){
-			int style = layout.getStyle();
+			int style = layout.getStyle(getMeasureImpl().getTrack());
 			float spacing = getBeatImpl().getSpacing(layout);
 
 			if((style & TGLayout.DISPLAY_SCORE) != 0){

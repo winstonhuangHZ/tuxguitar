@@ -34,7 +34,6 @@ public class TGLayoutHorizontal extends TGLayout{
 		this.setHeight(0);
 		this.clearTrackPositions();
 
-		int style = getStyle();
 		int number = getComponent().getTrackSelection();
 		float posY = Math.round(fromY + getFirstTrackSpacing());
 		float height = getFirstTrackSpacing();
@@ -43,8 +42,9 @@ public class TGLayoutHorizontal extends TGLayout{
 		while(tracks.hasNext()){
 			TGTrackImpl track = (TGTrackImpl) tracks.next();
 			if(number < 0 || track.getNumber() == number){
+				int style = getStyle(track);
 
-				TGTrackSpacing ts = new TGTrackSpacing(this) ;
+				TGTrackSpacing ts = new TGTrackSpacing(this, track) ;
 				ts.setSize(TGTrackSpacing.POSITION_SCORE_MIDDLE_LINES, ((style & DISPLAY_SCORE) != 0 ?( (getScoreLineSpacing() * 5) ):0));
 				((TGLyricImpl)track.getLyrics()).start();
 

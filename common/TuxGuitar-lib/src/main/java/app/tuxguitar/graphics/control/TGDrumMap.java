@@ -26,8 +26,9 @@ public class TGDrumMap {
 	public static final int KIND_OPEN = 0x4; // small o above
 	public static final int KIND_CLOSED = 0x8; // small + above
 	public static final int KIND_CIRCLE_AROUND = 0x80; // circle around note head
+	public static final int KIND_UNMAPPED = 0x100; // display the MIDI key alongside the fallback head
 
-	public static final int DEFAULT_KIND = KIND_NOTE;
+	public static final int DEFAULT_KIND = KIND_NOTE | KIND_UNMAPPED;
 	public static final int DEFAULT_POSITION = -1;
 	public static final int DEFAULT_STRING = 1;
 
@@ -47,24 +48,24 @@ public class TGDrumMap {
 		}
 
 		// bass drums
-		this.map(35, 7, 6, KIND_NOTE); // acoustic bass drum
+		this.map(35, 6, 6, KIND_NOTE); // acoustic bass drum
 		this.map(36, 6, 6, KIND_NOTE); // bass drum
 
 		//snares
-		this.map(37, 2, 4, KIND_NOTE | KIND_CIRCLE_AROUND); //cross stick
+		this.map(37, 2, 4, KIND_CYMBAL); // side stick (x on the snare position)
 		this.map(38, 2, 4, KIND_NOTE); // acoustic snare
 		this.map(40, 2, 4, KIND_NOTE); // electric snare
 
 		//hi-hats
-		this.map(42, -2, 2, KIND_CYMBAL | KIND_CLOSED); // closed high hat
+		this.map(42, -2, 2, KIND_CYMBAL); // closed hi-hat (the default)
 		this.map(46, -2, 2, KIND_CYMBAL | KIND_OPEN); // open high hat
 		this.map(44, 8, 2, KIND_CYMBAL); // foot hi-hat
 
 		//effect cymbals
-		this.map(49, -3, 1, KIND_EFFECT_CYMBAL); // crash cymbal
-		this.map(57, -4, 1, KIND_EFFECT_CYMBAL); // crash cymbal 2
-		this.map(55, -5, 1, KIND_EFFECT_CYMBAL); // splash cymbal
-		this.map(52, -5, 1, KIND_EFFECT_CYMBAL | KIND_CIRCLE_AROUND); // china cymbal
+		this.map(49, -3, 1, KIND_CYMBAL); // crash cymbal
+		this.map(57, -4, 1, KIND_CYMBAL); // crash cymbal 2
+		this.map(55, -5, 1, KIND_CYMBAL); // splash cymbal
+		this.map(52, -6, 1, KIND_CYMBAL); // china cymbal
 
 		//ride cymbals
 		this.map(51, -1, 2, KIND_CYMBAL); // ride cymbal
@@ -118,6 +119,28 @@ public class TGDrumMap {
 			return mapping[value][MAP_STRING];
 		}
 		return DEFAULT_STRING;
+	}
+
+	/** Default sound for direct score entry; other sounds at the same position
+	 * remain available through the percussion matrix or numeric tablature. */
+	public int getDefaultNoteAtPosition(int position) {
+		switch (position) {
+			case -6: return 52;
+			case -5: return 55;
+			case -4: return 57;
+			case -3: return 49;
+			case -2: return 42;
+			case -1: return 51;
+			case 0: return 48;
+			case 1: return 47;
+			case 2: return 38;
+			case 3: return 45;
+			case 4: return 43;
+			case 5: return 41;
+			case 6: return 36;
+			case 8: return 44;
+			default: return -1;
+		}
 	}
 
 }

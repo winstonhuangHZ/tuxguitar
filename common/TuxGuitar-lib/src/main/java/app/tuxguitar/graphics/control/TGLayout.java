@@ -13,6 +13,7 @@ import app.tuxguitar.song.models.TGDuration;
 import app.tuxguitar.song.models.TGMeasure;
 import app.tuxguitar.song.models.TGMeasureHeader;
 import app.tuxguitar.song.models.TGSong;
+import app.tuxguitar.song.models.TGTrack;
 import app.tuxguitar.ui.resource.UIColor;
 import app.tuxguitar.ui.resource.UIPainter;
 import app.tuxguitar.ui.resource.UIRectangle;
@@ -257,7 +258,8 @@ public abstract class TGLayout {
 			float tempY = y;
 
 			//partitura
-			if( (this.style & DISPLAY_SCORE) != 0 ){
+			int trackStyle = getStyle(track);
+			if( (trackStyle & DISPLAY_SCORE) != 0 ){
 				float posY = tempY + ts.getPosition(TGTrackSpacing.POSITION_SCORE_MIDDLE_LINES);
 
 				painter.initPath();
@@ -270,7 +272,7 @@ public abstract class TGLayout {
 				painter.closePath();
 			}
 			//tablatura
-			if((this.style & DISPLAY_TABLATURE) != 0){
+			if((trackStyle & DISPLAY_TABLATURE) != 0){
 				tempY += ts.getPosition(TGTrackSpacing.POSITION_TABLATURE);
 
 				painter.initPath();
@@ -630,6 +632,15 @@ public abstract class TGLayout {
 	}
 
 	public int getStyle(){
+		return this.style;
+	}
+
+	/** A drum kit has a score, not a guitar tablature. Keep tab-only mode available
+	 * for entering percussion MIDI numbers, but don't duplicate it under the score. */
+	public int getStyle(TGTrack track) {
+		if (track != null && track.isPercussion() && (this.style & DISPLAY_SCORE) != 0) {
+			return this.style & ~DISPLAY_TABLATURE;
+		}
 		return this.style;
 	}
 

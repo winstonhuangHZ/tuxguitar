@@ -43,7 +43,6 @@ public class TGLayoutVertical extends TGLayout{
 		this.clearTrackPositions();
 		this.measureLines = new ArrayList<Integer>();
 
-		int style = getStyle();
 		int number = getComponent().getTrackSelection();
 		float posY = Math.round(fromY + getFirstTrackSpacing());
 		float height = getFirstTrackSpacing();
@@ -58,8 +57,9 @@ public class TGLayoutVertical extends TGLayout{
 			while(tracks.hasNext()){
 				TGTrackImpl track = (TGTrackImpl) tracks.next();
 				if(number < 0 || track.getNumber() == number){
+					int style = getStyle(track);
 
-					TGTrackSpacing ts = new TGTrackSpacing(this) ;
+					TGTrackSpacing ts = new TGTrackSpacing(this, track) ;
 					ts.setSize(TGTrackSpacing.POSITION_SCORE_MIDDLE_LINES, ((style & DISPLAY_SCORE) != 0 ?( (getScoreLineSpacing() * 5) ):0));
 
 					if(nextMeasureIndex == 0){
@@ -201,7 +201,7 @@ public class TGLayoutVertical extends TGLayout{
 	}
 
 	public TempLine getTempLines(TGTrack track,int fromIndex,TGTrackSpacing ts) {
-		int style = getStyle();
+		int style = getStyle(track);
 
 		TempLine line = new TempLine();
 		line.maxY = 0;

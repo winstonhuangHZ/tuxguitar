@@ -13,6 +13,7 @@ import app.tuxguitar.graphics.control.TGBeatImpl;
 import app.tuxguitar.graphics.control.TGLayout;
 import app.tuxguitar.graphics.control.TGMeasureImpl;
 import app.tuxguitar.graphics.control.TGNoteImpl;
+import app.tuxguitar.graphics.control.TGNotation;
 import app.tuxguitar.graphics.control.TGTrackImpl;
 import app.tuxguitar.graphics.control.TGTrackSpacing;
 import app.tuxguitar.graphics.control.TGVoiceImpl;
@@ -103,7 +104,7 @@ public class EditorKit {
 				if (measure != null) {
 					TGBeat beat = findSelectedBeat(measure, x, ignoreVoice);
 					if( beat != null ) {
-						TGString string = findSelectedString(measure, y);
+						TGString string = findSelectedString(measure, beat, y);
 						if( string == null ) {
 							string = this.getTablature().getCaret().getSelectedString();
 						}
@@ -188,7 +189,11 @@ public class EditorKit {
 		return bestBeat;
 	}
 
-	private TGString findSelectedString(TGMeasureImpl measure, float y) {
+	private TGString findSelectedString(TGMeasureImpl measure, TGBeat beat, float y) {
+		TGLayout layout = getTablature().getViewLayout();
+		if (measure.getTrack().isPercussion() && (layout.getStyle(measure.getTrack()) & TGLayout.DISPLAY_TABLATURE) == 0) {
+			return TGNotation.findPercussionString(layout, measure, beat, y);
+		}
 		TGString string = null;
 		float stringSpacing = getTablature().getViewLayout().getStringSpacing();
 		float minorDistance = 0;
@@ -282,6 +287,9 @@ public class EditorKit {
 			TGTrackImpl track = this.getTablature().getCaret().getTrack();
 			TGMeasureImpl measure = this.getTablature().getCaret().getMeasure();
 			if(measure.getTs() != null){
+				if (track.isPercussion()) {
+					return fillPercussionNoteContext(context, measure, x, y);
+				}
 				int minValue = track.getString(track.stringCount()).getValue();
 				int maxValue = track.getString(1).getValue() + track.getMaxFret();
 				float lineSpacing = this.getTablature().getViewLayout().getScoreLineSpacing();
@@ -330,6 +338,30 @@ public class EditorKit {
 			}
 		}
 		return false;
+	}
+
+	private boolean fillPercussionNoteContext(TGAbstractContext context, TGMeasureImpl measure, float x, float y) {
+		TGLayout layout = getTablature().getViewLayout();
+		float lineSpacing = layout.getScoreLineSpacing();
+		float staffY = measure.getPosY() + measure.getTs().getPosition(TGTrackSpacing.POSITION_SCORE_MIDDLE_LINES);
+		int position = Math.round(2f * (y - staffY) / lineSpacing) - 1;
+		int value = layout.getDrumMap().getDefaultNoteAtPosition(position);
+		TGVoiceImpl voice = findBestVoice(measure, x);
+		if (voice == null || value < 0) {
+			return false;
+		}
+		// If a variant already occupies this position, a click removes that note
+		// rather than adding the default sound over it.
+		for (TGNote note : voice.getNotes()) {
+			int existingValue = layout.getSongManager().getMeasureManager().getRealNoteValue(note);
+			if (layout.getDrumMap().getPosition(existingValue) == position) {
+				value = existingValue;
+				break;
+			}
+		}
+		context.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_VOICE, voice);
+		context.setAttribute(TGDocumentContextAttributes.ATTRIBUTE_VALUE, value);
+		return true;
 	}
 
 	private long getRealStart(TGVoiceImpl voice, float x){
@@ -422,7 +454,7 @@ public class EditorKit {
 	public void paintSelection(TGLayout layout, UIPainter painter) {
 		if(!TuxGuitar.getInstance().getPlayer().isRunning()){
 			TGMeasureImpl measure = this.selectedMeasure;
-			if( measure != null && measure.getTs() != null && measure.getTrack().stringCount() > 0 ){
+			if( measure != null && measure.getTs() != null && !measure.getTrack().isPercussion() && measure.getTrack().stringCount() > 0 ){
 				float scale = layout.getScale();
 				int minValue = measure.getTrack().getString(measure.getTrack().stringCount()).getValue();
 				int maxValue = measure.getTrack().getString(1).getValue() + measure.getTrack().getMaxFret();

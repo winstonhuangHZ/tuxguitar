@@ -177,8 +177,8 @@ public class TGMeasureImpl extends TGMeasure{
 		return this.compactMode;
 	}
 	private void checkCompactMode(TGLayout layout){
-		boolean compactMode = ( (layout.getStyle() & TGLayout.DISPLAY_COMPACT) != 0 );
-		if(compactMode && (layout.getStyle() & TGLayout.DISPLAY_MULTITRACK) != 0){
+		boolean compactMode = ( (layout.getStyle(getTrack()) & TGLayout.DISPLAY_COMPACT) != 0 );
+		if(compactMode && (layout.getStyle(getTrack()) & TGLayout.DISPLAY_MULTITRACK) != 0){
 			compactMode = (layout.getSong().countTracks() == 1);
 		}
 		this.compactMode = compactMode;
@@ -221,7 +221,7 @@ public class TGMeasureImpl extends TGMeasure{
 		TGVoiceImpl[] previousVoices = new TGVoiceImpl[TGBeat.MAX_VOICES];
 		TGBeatGroup[] groups = new TGBeatGroup[TGBeat.MAX_VOICES];
 
-		int style = layout.getStyle();
+		int style = layout.getStyle(getTrack());
 		long minimumChordLength = 0;
 
 		boolean[] notEmptyVoicesChecked = new boolean[TGBeat.MAX_VOICES];
@@ -393,7 +393,7 @@ public class TGMeasureImpl extends TGMeasure{
 		this.paintClef = false;
 		this.paintKeySignature = false;
 		this.previousMeasure = (layout.isFirstMeasure(this) ? null : (TGMeasureImpl) layout.getSongManager().getTrackManager().getPrevMeasure(this));
-		if((layout.getStyle() & TGLayout.DISPLAY_SCORE) != 0 ){
+		if((layout.getStyle(getTrack()) & TGLayout.DISPLAY_SCORE) != 0 ){
 			if(this.previousMeasure == null || getClef() != this.previousMeasure.getClef()){
 				this.paintClef = true;
 				this.getHeaderImpl().notifyClefSpacing(calculateClefSpacing(layout));
@@ -498,7 +498,7 @@ public class TGMeasureImpl extends TGMeasure{
 					if(!this.division2 && (v % 2 == 1) && !voice.getDuration().getDivision().isEqual(TGDivisionType.NORMAL)){
 						this.division2 = true;
 					}
-					if( (layout.getStyle() & TGLayout.DISPLAY_SCORE) == 0 || (voice.isRestVoice() && !voice.isHiddenSilence()) ){
+					if( (layout.getStyle(getTrack()) & TGLayout.DISPLAY_SCORE) == 0 || (voice.isRestVoice() && !voice.isHiddenSilence()) ){
 						if( voice.getMaxY() > this.maxY ){
 							this.maxY = voice.getMaxY();
 						}
@@ -532,7 +532,7 @@ public class TGMeasureImpl extends TGMeasure{
 			}
 		}
 
-		if( (layout.getStyle() & TGLayout.DISPLAY_SCORE) != 0){
+		if( (layout.getStyle(getTrack()) & TGLayout.DISPLAY_SCORE) != 0){
 			for(int i = 0; i < this.voiceGroups.length; i ++){
 				Iterator<TGBeatGroup> groups = this.voiceGroups[i].iterator();
 				while (groups.hasNext()) {
@@ -631,7 +631,7 @@ public class TGMeasureImpl extends TGMeasure{
 			ts.setSize(TGTrackSpacing.POSITION_EFFECTS, this.beatEffectVerticalSpacing );
 		}
 		// bends are only displayed if tab is shown
-		if (this.bend && (layout.getStyle() & TGLayout.DISPLAY_TABLATURE) != 0 ) {
+		if (this.bend && (layout.getStyle(getTrack()) & TGLayout.DISPLAY_TABLATURE) != 0 ) {
 			ts.setSize(TGTrackSpacing.POSITION_BEND, layout.getBendSpacing());
 		}
 	}
@@ -794,7 +794,7 @@ public class TGMeasureImpl extends TGMeasure{
 		float labelWidth = painter.getFMWidth(label);
 		float y = (fromY + getTs().getPosition(voice % 2 == 0 ? TGTrackSpacing.POSITION_DIVISION_TYPE_1 : TGTrackSpacing.POSITION_DIVISION_TYPE_2));
 		float yMove = ((layout.getDivisionTypeSpacing() / 2f) - scale);
-		float xMove = ((((layout.getStyle() & TGLayout.DISPLAY_SCORE) != 0 ? layout.getScoreNoteWidth() : layout.getStringSpacing()) / 2f) + scale);
+		float xMove = ((((layout.getStyle(getTrack()) & TGLayout.DISPLAY_SCORE) != 0 ? layout.getScoreNoteWidth() : layout.getStringSpacing()) / 2f) + scale);
 		float y1 = (y + yMove + (yMove * (voice % 2 == 0 ? 1 : -1)));
 		float y2 = (y + yMove);
 		float x1 = (beatX1 - xMove);
@@ -827,7 +827,7 @@ public class TGMeasureImpl extends TGMeasure{
 		float y1 = 0;
 		float y2 = 0;
 		float offsetY = 0;
-		int style = layout.getStyle();
+		int style = layout.getStyle(getTrack());
 		boolean addInfo = false;
 		//-----SCORE ------------------------------------//
 		if((style & TGLayout.DISPLAY_SCORE) != 0 ){
@@ -955,7 +955,7 @@ public class TGMeasureImpl extends TGMeasure{
 	 */
 	private void paintClef(TGLayout layout, UIPainter painter,float fromX, float fromY) {
 		//-----SCORE ------------------------------------//
-		if((layout.getStyle() & TGLayout.DISPLAY_SCORE) != 0 && this.paintClef){
+		if((layout.getStyle(getTrack()) & TGLayout.DISPLAY_SCORE) != 0 && this.paintClef){
 			float x = (fromX + getHeaderImpl().getLeftSpacing(layout));
 			float y = (fromY + getTs().getPosition(TGTrackSpacing.POSITION_SCORE_MIDDLE_LINES));
 			layout.setClefStyle(painter);
@@ -984,7 +984,7 @@ public class TGMeasureImpl extends TGMeasure{
 	 * Pinta la Armadura de Clave
 	 */
 	private void paintKeySignature(TGLayout layout,UIPainter painter, float fromX, float fromY) {
-		if((layout.getStyle() & TGLayout.DISPLAY_SCORE) != 0 && this.paintKeySignature){
+		if((layout.getStyle(getTrack()) & TGLayout.DISPLAY_SCORE) != 0 && this.paintKeySignature){
 			float scale = layout.getScoreLineSpacing();
 			float x = (fromX + getHeaderImpl().getLeftSpacing(layout) + getClefSpacing(layout));
 			float y = (fromY + getTs().getPosition(TGTrackSpacing.POSITION_SCORE_MIDDLE_LINES));
@@ -1041,7 +1041,7 @@ public class TGMeasureImpl extends TGMeasure{
 
 	private void paintTimeSignature(TGLayout layout,UIPainter painter, float fromX, float fromY){
 		if(this.getHeaderImpl().shouldPaintTimeSignature()){
-			int style = layout.getStyle();
+			int style = layout.getStyle(getTrack());
 			float x = (fromX + getHeaderImpl().getLeftSpacing(layout) + getClefSpacing(layout) + getKeySignatureSpacing(layout));
 			float yMiddle = 0f;
 			float height = 0;
@@ -1070,7 +1070,7 @@ public class TGMeasureImpl extends TGMeasure{
 			float x = (fromX + getHeaderImpl().getLeftSpacing(layout));
 			float y = fromY;
 			float lineSpacing = (Math.max(layout.getScoreLineSpacing() , layout.getStringSpacing()));
-			int style = layout.getStyle();
+			int style = layout.getStyle(getTrack());
 			if( (style & TGLayout.DISPLAY_SCORE) != 0 ){
 				y += ( getTs().getPosition(TGTrackSpacing.POSITION_SCORE_MIDDLE_LINES) - lineSpacing );
 			}else if( (style & TGLayout.DISPLAY_TABLATURE) != 0 ){
@@ -1097,7 +1097,7 @@ public class TGMeasureImpl extends TGMeasure{
 			float x = (fromX + getHeaderImpl().getLeftSpacing(layout) + getHeaderImpl().getTempoSpacing(layout));
 			float y = fromY;
 			float lineSpacing = (Math.max(layout.getScoreLineSpacing() , layout.getStringSpacing()));
-			int style = layout.getStyle();
+			int style = layout.getStyle(getTrack());
 			if( (style & TGLayout.DISPLAY_SCORE) != 0 ){
 				y += ( getTs().getPosition(TGTrackSpacing.POSITION_SCORE_MIDDLE_LINES) - lineSpacing );
 			}else if( (style & TGLayout.DISPLAY_TABLATURE) != 0 ){
@@ -1187,7 +1187,7 @@ public class TGMeasureImpl extends TGMeasure{
 	public UIRectangle getVerticalPosition(TGLayout layout){
 		float y1 = getPosY();
 		float y2 = y1;
-		int style = layout.getStyle();
+		int style = layout.getStyle(getTrack());
 		if( (style & (TGLayout.DISPLAY_SCORE | TGLayout.DISPLAY_TABLATURE)) == (TGLayout.DISPLAY_SCORE | TGLayout.DISPLAY_TABLATURE) ){
 			y1 += (getTs().getPosition(TGTrackSpacing.POSITION_SCORE_MIDDLE_LINES) - layout.getScoreLineSpacing());
 			y2 += (getTs().getPosition(TGTrackSpacing.POSITION_TABLATURE) + getTrackImpl().getTabHeight() + layout.getStringSpacing());
@@ -1232,7 +1232,7 @@ public class TGMeasureImpl extends TGMeasure{
 	 * Retorna el ancho del Compas
 	 */
 	public float getWidth(TGLayout layout) {
-		return ((layout.getStyle() & TGLayout.DISPLAY_MULTITRACK) != 0 ?this.getHeaderImpl().getMaxWidth():this.width);
+		return ((layout.getStyle(getTrack()) & TGLayout.DISPLAY_MULTITRACK) != 0 ?this.getHeaderImpl().getMaxWidth():this.width);
 	}
 
 	private float calculateClefSpacing(TGLayout layout) {
@@ -1317,11 +1317,11 @@ public class TGMeasureImpl extends TGMeasure{
 	 * Retorna el spacing de negras
 	 */
 	private float getMaxQuarterSpacing(TGLayout layout){
-		return (((layout.getStyle() & TGLayout.DISPLAY_MULTITRACK) != 0)?getHeaderImpl().getMaxQuarterSpacing():this.quarterSpacing);
+		return (((layout.getStyle(getTrack()) & TGLayout.DISPLAY_MULTITRACK) != 0)?getHeaderImpl().getMaxQuarterSpacing():this.quarterSpacing);
 	}
 
 	private float getMaxEffectWidth(TGLayout layout){
-		return (((layout.getStyle() & TGLayout.DISPLAY_MULTITRACK) != 0)?getHeaderImpl().getMaxEffectWidth():this.effectWidth);
+		return (((layout.getStyle(getTrack()) & TGLayout.DISPLAY_MULTITRACK) != 0)?getHeaderImpl().getMaxEffectWidth():this.effectWidth);
 	}
 
 	public TGMeasureHeaderImpl getHeaderImpl(){
@@ -1543,7 +1543,7 @@ public class TGMeasureImpl extends TGMeasure{
 	}
 
 	private float getTopEdge(TGLayout layout) {
-		int style = layout.getStyle();
+		int style = layout.getStyle(getTrack());
 		if ((style & (TGLayout.DISPLAY_SCORE | TGLayout.DISPLAY_TABLATURE)) == (TGLayout.DISPLAY_SCORE | TGLayout.DISPLAY_TABLATURE)) {
 			return getPosY() + (getTs().getPosition(TGTrackSpacing.POSITION_SCORE_MIDDLE_LINES) - layout.getScoreLineSpacing());
 		} else if ((style & TGLayout.DISPLAY_SCORE) != 0) {
@@ -1555,7 +1555,7 @@ public class TGMeasureImpl extends TGMeasure{
 	}
 
 	private float getBottomEdge(TGLayout layout) {
-		int style = layout.getStyle();
+		int style = layout.getStyle(getTrack());
 		if ((style & (TGLayout.DISPLAY_SCORE | TGLayout.DISPLAY_TABLATURE)) == (TGLayout.DISPLAY_SCORE | TGLayout.DISPLAY_TABLATURE)) {
 			return getPosY() + (getTs().getPosition(TGTrackSpacing.POSITION_TABLATURE) + getTrackImpl().getTabHeight() + layout.getStringSpacing());
 		} else if ((style & TGLayout.DISPLAY_SCORE) != 0) {

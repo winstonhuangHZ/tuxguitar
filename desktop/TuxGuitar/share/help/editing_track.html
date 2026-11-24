@@ -117,6 +117,24 @@
     <p>But even if you have only one track in a song, it is still a song. Songs have some additional properties and editing options, so you should read the <strong><a href="editing_song.html">section on editing a song</a></strong>.</p>
     <h3 id="the_percussion_track">The Percussion track</h3>
     <p>The track for drums and percussions is treated a little bit differently in TuxGuitar than the other, "ordinary" tracks. It always has to be on MIDI channel 9 - that is achieved by checking the <strong>Percussion Channel</strong> option in the Instrument list under <strong>View → Show Instruments</strong>. There is a special tool for editing the percussion track - besides the usual editing (by entering numbers on the tab), you can also use the Matrix Editor from <strong><a href="edit_matrix.html">View → Show Matrix</a></strong>.</p>
+    <p>When <strong>View → Show Score</strong> is enabled, a percussion track is shown on a five-line drum staff with a neutral clef, even if tablature is also enabled for other tracks. To edit the MIDI numbers on the six-line grid, turn off <strong>Show Score</strong>; those numbers identify percussion sounds, not guitar frets. The matrix remains available in either view.</p>
+    <p>The drum staff uses this default key. Drum notation varies between publications, so these positions describe TuxGuitar's mapping rather than every possible drum kit.</p>
+    <table>
+      <thead><tr><th>MIDI keys</th><th>Sound</th><th>Staff position and notehead</th></tr></thead>
+      <tbody>
+        <tr><td>35, 36</td><td>Bass drum</td><td>Bottom space, normal</td></tr>
+        <tr><td>38, 40</td><td>Snare</td><td>Third space from the bottom, normal</td></tr>
+        <tr><td>37</td><td>Side stick</td><td>Snare position, x</td></tr>
+        <tr><td>42, 46</td><td>Closed and open hi-hat</td><td>Space above the staff, x; open has a small circle above</td></tr>
+        <tr><td>44</td><td>Pedal hi-hat</td><td>Space below the staff, x</td></tr>
+        <tr><td>51, 59</td><td>Ride cymbals</td><td>Top line and second line from the top, x</td></tr>
+        <tr><td>53</td><td>Ride bell</td><td>Top line, diamond</td></tr>
+        <tr><td>49, 57, 55, 52</td><td>Crash 1, crash 2, splash, China</td><td>Successively higher positions above the staff, x</td></tr>
+        <tr><td>50, 48, 47, 45, 43, 41</td><td>High to low toms</td><td>From the top line downward through the second line from the bottom, normal</td></tr>
+      </tbody>
+    </table>
+    <p>Ghost strokes have parentheses around the notehead; a circle around an x marks a half or whole note. Other mapped percussion uses additional noteheads. Sounds without a specific mapping use a normal fallback notehead with a small MIDI key number beside it, so they are not mistaken for a mapped kit piece. Several sounds at the same position may share a notehead.</p>
+    <p>In score edition mode, clicking an empty drum position enters its default sound; clicking an existing note removes it. When several sounds share a position, use the matrix or numeric tablature to choose a specific variant.</p>
   </section>
   <script src="init.js"></script>
 </body>

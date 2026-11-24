@@ -6,6 +6,7 @@ import app.tuxguitar.editor.action.TGActionProcessor;
 import app.tuxguitar.graphics.control.TGBeatImpl;
 import app.tuxguitar.graphics.control.TGLayout;
 import app.tuxguitar.graphics.control.TGMeasureImpl;
+import app.tuxguitar.graphics.control.TGNotation;
 import app.tuxguitar.graphics.control.TGTrackImpl;
 import app.tuxguitar.graphics.control.TGTrackSpacing;
 import app.tuxguitar.song.models.TGBeat;
@@ -31,7 +32,7 @@ public class TGSongViewAxisSelector {
 				if (measure != null) {
 					TGBeat beat = findSelectedBeat(measure, x);
 					if (beat != null) {
-						TGString string = findSelectedString(measure, y);
+						TGString string = findSelectedString(measure, beat, y);
 						if( string == null ){
 							string = this.controller.getCaret().getSelectedString();
 						}
@@ -105,7 +106,11 @@ public class TGSongViewAxisSelector {
 		return bestBeat;
 	}
 
-	private TGString findSelectedString(TGMeasureImpl measure, float y) {
+	private TGString findSelectedString(TGMeasureImpl measure, TGBeat beat, float y) {
+		TGLayout layout = this.controller.getLayout();
+		if (measure.getTrack().isPercussion() && (layout.getStyle(measure.getTrack()) & TGLayout.DISPLAY_TABLATURE) == 0) {
+			return TGNotation.findPercussionString(layout, measure, beat, y);
+		}
 		TGString string = null;
 		float stringSpacing = this.controller.getLayout().getStringSpacing();
 		float minorDistance = 0;

@@ -11,9 +11,13 @@ public abstract class TGSpacing {
 	private int[][] positions;
 
 	public TGSpacing(TGLayout layout, int[][] positions, int len){
+		this(layout.getStyle(), positions, len);
+	}
+
+	protected TGSpacing(int style, int[][] positions, int len){
 		this.flags = 0;
-		this.flags |= ((layout.getStyle() & TGLayout.DISPLAY_SCORE) != 0 ? SCORE : 0 );
-		this.flags |= ((layout.getStyle() & TGLayout.DISPLAY_TABLATURE) != 0 ? TABLATURE : 0 );
+		this.flags |= ((style & TGLayout.DISPLAY_SCORE) != 0 ? SCORE : 0 );
+		this.flags |= ((style & TGLayout.DISPLAY_TABLATURE) != 0 ? TABLATURE : 0 );
 		this.positions = positions;
 		this.spacing = new float[len];
 	}

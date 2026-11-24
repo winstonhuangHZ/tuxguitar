@@ -33,14 +33,14 @@ public class TGTrackImpl extends TGTrack{
 	 * Calcula el el ancho de la tablatura
 	 */
 	public void calculateTabHeight(TGLayout layout) {
-		this.tabHeight = ((layout.getStyle() & TGLayout.DISPLAY_TABLATURE) != 0 ?((stringCount() - 1) * layout.getStringSpacing()):0);
+		this.tabHeight = ((layout.getStyle(this) & TGLayout.DISPLAY_TABLATURE) != 0 ?((stringCount() - 1) * layout.getStringSpacing()):0);
 	}
 
 	/**
 	 * Calcula el el ancho de la partitura
 	 */
 	public void calculateScoreHeight(TGLayout layout) {
-		this.scoreHeight = ((layout.getStyle() & TGLayout.DISPLAY_SCORE) != 0 ?(layout.getScoreLineSpacing() * 4):0);
+		this.scoreHeight = ((layout.getStyle(this) & TGLayout.DISPLAY_SCORE) != 0 ?(layout.getScoreLineSpacing() * 4):0);
 	}
 
 	public float getTabHeight() {

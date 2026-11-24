@@ -57,7 +57,6 @@ public class TGPrintLayout extends TGLayout {
 		this.setWidth(0);
 		this.setHeight(0);
 
-		int style = getStyle();
 		float posY = 0f;
 		float height = getFirstTrackSpacing();
 		float lineHeight = 0;
@@ -66,6 +65,7 @@ public class TGPrintLayout extends TGLayout {
 		while(tracks.hasNext()) {
 			TGTrackImpl track = (TGTrackImpl) tracks.next();
 			if( this.settings.getTrackNumber() < 0 || track.getNumber() == this.settings.getTrackNumber() ) {
+				int style = getStyle(track);
 				this.openPage();
 
 				posY = Math.round(fromY + getFirstTrackSpacing());
@@ -73,7 +73,7 @@ public class TGPrintLayout extends TGLayout {
 
 				((TGLyricImpl)track.getLyrics()).start(getSkippedBeats(track));
 
-				TGTrackSpacing ts = new TGTrackSpacing(this) ;
+				TGTrackSpacing ts = new TGTrackSpacing(this, track) ;
 				TempLine line = getTempLines(track,( this.settings.getFromMeasure() - 1 ),ts);
 				while(!line.measures.isEmpty()){
 
@@ -108,7 +108,7 @@ public class TGPrintLayout extends TGLayout {
 					posY += lineHeightWithSpacing;
 					height += lineHeightWithSpacing;
 
-					ts = new TGTrackSpacing(this) ;
+					ts = new TGTrackSpacing(this, track) ;
 					line = getTempLines(track,( line.lastIndex + 1 ),ts);
 				}
 

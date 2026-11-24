@@ -1,5 +1,6 @@
 package app.tuxguitar.graphics.control;
 
+import app.tuxguitar.song.models.TGTrack;
 
 public class TGTrackSpacing extends TGSpacing {
 
@@ -97,5 +98,9 @@ public class TGTrackSpacing extends TGSpacing {
 
 	public TGTrackSpacing(TGLayout layout){
 		super( layout , POSITIONS , 19);
+	}
+
+	public TGTrackSpacing(TGLayout layout, TGTrack track){
+		super(layout.getStyle(track), POSITIONS, 19);
 	}
 }

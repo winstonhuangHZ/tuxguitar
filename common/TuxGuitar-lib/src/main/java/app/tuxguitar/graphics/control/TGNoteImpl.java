@@ -31,6 +31,7 @@ public class TGNoteImpl extends TGNote {
 	}
 
 	public void update(TGLayout layout) {
+		this.accidental = TGMusicKeyUtils.NONE;
 		if(!getMeasureImpl().getTrack().isPercussion() && !this.getEffect().isDeadNote()) {
 			this.accidental = getMeasureImpl().getNoteAccidental( layout.getSongManager().getMeasureManager().getRealNoteValue(this), this.isAltEnharmonic() );
 		}
@@ -79,7 +80,7 @@ public class TGNoteImpl extends TGNote {
 			float y = (bsY + bs.getPosition( TGBeatSpacing.POSITION_FADE_IN_EFFECT ));
 			paintFadeIn(layout, painter, x, y);
 		}
-		if(effect.isHarmonic() && (layout.getStyle() & TGLayout.DISPLAY_SCORE) == 0 ){
+		if(effect.isHarmonic() && (layout.getStyle(getMeasureImpl().getTrack()) & TGLayout.DISPLAY_SCORE) == 0 ){
 			float x = fromX + getPosX() + spacing;
 			float y = (bsY + bs.getPosition( TGBeatSpacing.POSITION_HARMONIC_EFFECT ));
 			String key = new String();
@@ -208,7 +209,7 @@ public class TGNoteImpl extends TGNote {
 		// fromXtab,fromYtab = top-left corner of display zone within current measure, in tablature
 		// this includes some spacing on the left (x), and is fully aligned with 1st string (y)
 
-		int style = layout.getStyle();
+		int style = layout.getStyle(getMeasureImpl().getTrack());
 		if((style & TGLayout.DISPLAY_TABLATURE) != 0) {
 			UIInset margin = new UIInset();
 
@@ -285,7 +286,7 @@ public class TGNoteImpl extends TGNote {
 	private void paintScoreNote(TGLayout layout,UIPainter painter, float fromX, float fromY, float spacing) {
 		// fromX,fromY = top left corner of 1st note of measure in score
 
-		if((layout.getStyle() & TGLayout.DISPLAY_SCORE) != 0 ){
+		if((layout.getStyle(getMeasureImpl().getTrack()) & TGLayout.DISPLAY_SCORE) != 0 ){
 			float scale = layout.getScoreLineSpacing();
 			float layoutScale = layout.getScale();
 			int direction = getVoiceImpl().getBeatGroup().getDirection();
@@ -348,15 +349,15 @@ public class TGNoteImpl extends TGNote {
 				painter.closePath();
 			}
 			//----------fin sostenido--------------------------------------
-			if(getEffect().isHarmonic()) {
+			if (getMeasureImpl().getTrack().isPercussion()) {
+				this.paintPercussionScoreNote(layout, painter, x, y1);
+			}
+			else if(getEffect().isHarmonic()) {
 				boolean fill = (getVoice().getDuration().getValue() >= TGDuration.QUARTER);
 				painter.setLineWidth(layout.getLineWidth(1));
 				painter.initPath((fill ? (UIPainter.PATH_FILL | UIPainter.PATH_DRAW) : UIPainter.PATH_DRAW));
 				TGNotePainter.paintHarmonic(painter, x, y1 + (1f * (scale / 10f)), (layout.getScoreLineSpacing() - ((scale / 10f) * 2f)));
 				painter.closePath();
-			}
-			else if (getMeasureImpl().getTrack().isPercussion()) {
-				this.paintPercussionScoreNote(layout, painter, x, y1);
 			}
 			else {
 				boolean isDeadNote = (this.getEffect()!=null && this.getEffect().isDeadNote());
@@ -462,7 +463,8 @@ public class TGNoteImpl extends TGNote {
 		float scale = layout.getScoreLineSpacing();
 
 		// drum gets special treatment according to value.
-		int renderType = layout.getDrumMap().getRenderType(getValue());
+		int value = layout.getSongManager().getMeasureManager().getRealNoteValue(this);
+		int renderType = layout.getDrumMap().getRenderType(value);
 
 		if ((renderType & TGDrumMap.KIND_CYMBAL) != 0) {
 			// paint as X
@@ -470,6 +472,12 @@ public class TGNoteImpl extends TGNote {
 			painter.initPath(UIPainter.PATH_DRAW);
 			TGNotePainter.paintXNote(painter, fromX, fromY + 1, layout.getScoreLineSpacing() - 2);
 			painter.closePath();
+			// A circled cross distinguishes half/whole cymbal notes from shorter values.
+			if (getVoice().getDuration().getValue() < TGDuration.QUARTER) {
+				painter.initPath(UIPainter.PATH_DRAW);
+				painter.addCircle(fromX + (0.6f * scale), fromY + (0.5f * scale), 1.4f * scale);
+				painter.closePath();
+			}
 		}
 
 		if ((renderType & TGDrumMap.KIND_NOTE) != 0) {
@@ -519,30 +527,15 @@ public class TGNoteImpl extends TGNote {
 			painter.addCircle(fromX + (0.58f * scale), fromY + (-0.66f * scale), 0.5f * scale);
 			painter.closePath();
 		}
-		// draw plus above note
+		// Draw the closed articulation for instruments that explicitly use it.
 		if ((renderType & TGDrumMap.KIND_CLOSED) != 0) {
-			// override to not draw this for closed hi-hat if previous note had it
-			if (this.getValue() == 42) {
-				// if last note wasn't closed hi-hat, draw cross
-				if (!this.isLastBeatContainingValue(layout, this.getValue())) {
-					painter.setLineWidth(layout.getLineWidth(1));
-					painter.initPath(UIPainter.PATH_DRAW);
-					painter.moveTo(fromX + (0.25f * scale), fromY + (-0.66f * scale));
-					painter.lineTo(fromX + (0.91f * scale), fromY + (-0.66f * scale));
-					painter.moveTo(fromX + (0.58f * scale), fromY + (-0.33f * scale));
-					painter.lineTo(fromX + (0.58f * scale), fromY + (-0.99f * scale));
-					painter.closePath();
-				}
-				// for all other cases, don't do this (e.g. muted triangle)
-			} else {
-				painter.setLineWidth(layout.getLineWidth(1));
-				painter.initPath(UIPainter.PATH_DRAW);
-				painter.moveTo(fromX + (0.25f * scale), fromY + (-0.66f * scale));
-				painter.lineTo(fromX + (0.91f * scale), fromY + (-0.66f * scale));
-				painter.moveTo(fromX + (0.58f * scale), fromY + (-0.33f * scale));
-				painter.lineTo(fromX + (0.58f * scale), fromY + (-0.99f * scale));
-				painter.closePath();
-			}
+			painter.setLineWidth(layout.getLineWidth(1));
+			painter.initPath(UIPainter.PATH_DRAW);
+			painter.moveTo(fromX + (0.25f * scale), fromY + (-0.66f * scale));
+			painter.lineTo(fromX + (0.91f * scale), fromY + (-0.66f * scale));
+			painter.moveTo(fromX + (0.58f * scale), fromY + (-0.33f * scale));
+			painter.lineTo(fromX + (0.58f * scale), fromY + (-0.99f * scale));
+			painter.closePath();
 		}
 		// draw circle around note
 		if ((renderType & TGDrumMap.KIND_CIRCLE_AROUND) != 0) {
@@ -551,38 +544,26 @@ public class TGNoteImpl extends TGNote {
 			painter.addCircle(fromX + (0.5f * scale), fromY + (0.425f * scale), scale * 1.6f);
 			painter.closePath();
 		}
-	}
-
-	private boolean isLastBeatContainingValue(TGLayout layout, int value) {
-		TGBeat lastBeat = this.getBeatImpl().getPreviousBeat();
-
-		// get note from last beat if it exists
-		if (lastBeat == null && this.getMeasureImpl().getPreviousMeasure() != null) {
-			TGMeasure lastMeasure = this.getMeasureImpl().getPreviousMeasure();
-
-			layout.addUpdateDependant(lastMeasure.getHeader(), this.getMeasureImpl().getHeader());
-
-			// get last beat of measure
-			if (lastMeasure.countBeats() > 0 ) {
-				lastBeat = lastMeasure.getBeat(lastMeasure.countBeats() - 1);
-			}
+		if ((renderType & TGDrumMap.KIND_UNMAPPED) != 0 && value >= 0 && value <= 127) {
+			// Unmapped percussion must not silently masquerade as a kit instrument.
+			float labelSize = scale * 0.7f;
+			TGNumberPainter.paintDigits(value, painter, fromX + 1.5f * scale + getUnmappedLabelOffset(layout),
+					fromY - 0.75f * scale, labelSize);
 		}
-
-		// make sure not null
-		if (lastBeat != null) {
-			for(int v = 0 ; v < lastBeat.countVoices(); v ++){
-				TGVoice lastVoice = lastBeat.getVoice(v);
-
-				// loop through last notes until closed hi-hat is found (if it is found)
-				for(int n = 0 ; n < lastVoice.countNotes(); n ++){
-					TGNote note = lastVoice.getNote(n);
-					if (layout.getSongManager().getMeasureManager().getRealNoteValue(note) == value) {
-						return true;
-					}
-				}
-			}
+		if (getEffect().isGhostNote()) {
+			// Parentheses around the notehead, not around the entire stem.
+			painter.setLineWidth(layout.getLineWidth(1));
+			painter.initPath(UIPainter.PATH_DRAW);
+			float left = fromX - 0.12f * scale;
+			float right = fromX + 1.42f * scale;
+			painter.moveTo(left, fromY - 0.08f * scale);
+			painter.cubicTo(left - 0.3f * scale, fromY + 0.18f * scale,
+					left - 0.3f * scale, fromY + 0.82f * scale, left, fromY + 1.08f * scale);
+			painter.moveTo(right, fromY - 0.08f * scale);
+			painter.cubicTo(right + 0.3f * scale, fromY + 0.18f * scale,
+					right + 0.3f * scale, fromY + 0.82f * scale, right, fromY + 1.08f * scale);
+			painter.closePath();
 		}
-		return false;
 	}
 
 	private TGNoteImpl getNoteForTie() {
@@ -659,8 +640,30 @@ public class TGNoteImpl extends TGNote {
 	}
 
 	public float getEffectWidth(TGLayout layout) {
-		if (getEffect().isBend()) return getBendWidth(layout, getEffect().getBend());
-		return(0.0f);
+		float width = getEffect().isBend() ? getBendWidth(layout, getEffect().getBend()) : 0f;
+		if (getMeasureImpl().getTrack().isPercussion() && (layout.getStyle(getMeasureImpl().getTrack()) & TGLayout.DISPLAY_SCORE) != 0) {
+			int value = layout.getSongManager().getMeasureManager().getRealNoteValue(this);
+			if (value >= 0 && value <= 127 && (layout.getDrumMap().getRenderType(value) & TGDrumMap.KIND_UNMAPPED) != 0) {
+				float scale = layout.getScoreLineSpacing();
+				width = Math.max(width, 0.5f * scale + getUnmappedLabelOffset(layout) + TGNumberPainter.getDigitsWidth(value, 0.7f * scale));
+			}
+		}
+		return width;
+	}
+
+	private float getUnmappedLabelOffset(TGLayout layout) {
+		float offset = 0f;
+		float scale = layout.getScoreLineSpacing();
+		for (int voiceIndex = 0; voiceIndex < getBeatImpl().countVoices(); voiceIndex++) {
+			for (TGNote note : getBeatImpl().getVoice(voiceIndex).getNotes()) {
+				if (note == this) return offset;
+				int value = layout.getSongManager().getMeasureManager().getRealNoteValue(note);
+				if (value >= 0 && value <= 127 && (layout.getDrumMap().getRenderType(value) & TGDrumMap.KIND_UNMAPPED) != 0) {
+					offset += TGNumberPainter.getDigitsWidth(value, 0.7f * scale) + 0.3f * scale;
+				}
+			}
+		}
+		return offset;
 	}
 
 	private float getBendWidth(TGLayout layout, TGEffectBend bend) {
