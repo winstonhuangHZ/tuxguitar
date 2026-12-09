@@ -34,3 +34,14 @@ TuxGuitar includes the following third party products:
 * Gervill (Java Software Synthesizer)
 * iText (Free Java-PDF library): https://itextpdf.com/
 * Magic Sound Font v2.0 - Contributed by Dennis Deutschmann
+
+
+## Support my work
+
+If you find my work on this fork useful, you can support my work with Bitcoin. This contribution goes to me, not the upstream TuxGuitar project.
+
+![Bitcoin donation QR code](assets/bitcoin-support.png)
+
+Bitcoin address: `bc1qefmn3yq5gyyjq38yxhln34adcv46wmsx4ervvs`
+
+[Donate with a Bitcoin wallet](bitcoin:bc1qefmn3yq5gyyjq38yxhln34adcv46wmsx4ervvs)
